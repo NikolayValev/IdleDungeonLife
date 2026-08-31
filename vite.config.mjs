@@ -75,6 +75,16 @@ function balanceDashboardEndpointsPlugin() {
 
 export default defineConfig({
   plugins: [balanceDashboardEndpointsPlugin()],
+  // Vite only exposes VITE_-prefixed vars to client code. The PostHog key and
+  // host are set once as shared Vercel variables using Next's NEXT_PUBLIC_
+  // naming, because the other three apps in the rollout are Next apps and Next
+  // will only inline that prefix. Widening the prefix list here lets this app
+  // read the same shared variables instead of duplicating them under VITE_
+  // names that would then have to be kept in sync.
+  //
+  // NEXT_PUBLIC_/VITE_ vars are public by definition -- they are compiled into
+  // the client bundle -- so nothing secret is newly exposed by this.
+  envPrefix: ["VITE_", "NEXT_PUBLIC_"],
   build: {
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
