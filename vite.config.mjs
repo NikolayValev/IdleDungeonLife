@@ -93,6 +93,9 @@ export default defineConfig({
           if (id.includes("node_modules/phaser")) {
             return "phaser";
           }
+          if (id.includes("node_modules/posthog-js")) {
+            return "analytics";
+          }
           if (id.includes("/src/content/")) {
             return "content";
           }
