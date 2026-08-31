@@ -5,7 +5,8 @@ import { reduceGame, reconcileOffline } from "../core/reducer";
 import { saveToDisk, loadFromDisk, freshSave } from "../core/save";
 import { advanceSubCharacters } from "../sim/subRunner";
 import { advanceRun } from "../sim/step";
-import { LocalArrayAnalyticsSink, setAnalyticsSink } from "../core/analytics";
+import { setAnalyticsSink } from "../core/analytics";
+import { captureAppEvent, createAnalyticsSink } from "./analytics-posthog";
 
 /**
  * Central game controller — owns save state and dispatches events to the reducer.
@@ -19,7 +20,7 @@ export class GameController extends Phaser.Game {
 
   constructor(config: Phaser.Types.Core.GameConfig) {
     super(config);
-    setAnalyticsSink(new LocalArrayAnalyticsSink());
+    setAnalyticsSink(createAnalyticsSink());
 
     const now = Math.floor(Date.now() / 1000);
     const existing = loadFromDisk();
@@ -27,8 +28,15 @@ export class GameController extends Phaser.Game {
 
     if (existing) {
       // Reconcile offline progression (main run), then auto-play subs offline.
+      const awaySec = Math.max(0, now - existing.updatedAtUnixSec);
       const reconciled = reconcileOffline(existing, now);
       this.saveFile = advanceSubCharacters(reconciled, now, 10);
+      // Sub-minute gaps are page reloads, not offline progress. reconcileOffline
+      // caps what is actually simulated at BALANCE.maxOfflineSec, so report the
+      // real time away and let the cap be applied at analysis time.
+      if (awaySec > 60) {
+        captureAppEvent("offline_progress_claimed", { awaySeconds: awaySec });
+      }
     } else {
       this.saveFile = freshSave(now);
     }

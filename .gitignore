@@ -35,3 +35,7 @@ artifacts/*
 *.sw?
 .runtime/
 .vercel
+
+# Local env files (never commit)
+.env
+.env*.local

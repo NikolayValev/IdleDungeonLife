@@ -14,6 +14,7 @@ import { SubCharactersScene } from "../ui/scenes/SubCharactersScene";
 import { AchievementsScene } from "../ui/scenes/AchievementsScene";
 import { LAYOUT } from "../ui/theme";
 import { createDebugActions, registerDebugKeys } from "./debug";
+import { captureAppEvent } from "./analytics-posthog";
 import { saveToDisk } from "../core/save";
 import type { SaveFile } from "../core/types";
 
@@ -185,6 +186,15 @@ export function bootstrap(): GameController {
   const nowUnixSec = () => Math.floor(Date.now() / 1000);
 
   game.events.on(Phaser.Core.Events.READY, () => {
+    // One central place for screen reporting: every transition ends in Phaser's
+    // START event whatever triggered it, so HUD tabs, the intro flow and the
+    // dev hooks are all covered without touching each scene.
+    game.scene.scenes.forEach((scene) => {
+      scene.events.on(Phaser.Scenes.Events.START, () => {
+        captureAppEvent("screen_viewed", { screen: scene.scene.key });
+      });
+    });
+
     if (game.isFreshInstall) {
       // First-time visitor: show the welcome overlay. IntroScene's Play button
       // starts the run + HUD. Do not auto-start a run yet.
