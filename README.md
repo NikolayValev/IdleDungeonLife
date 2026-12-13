@@ -1,5 +1,9 @@
 # Idle Dungeon Life
 
+> **Archived (2026-12-13).** This project is finished and no longer under active
+> development. The game stays playable at <https://dungeonlife.nikolayvalev.com/>,
+> and the code is kept as-is for reference.
+
 > Every character lives once.
 
 An idle RPG where you send an adventurer into ancient dungeons. They age in real
